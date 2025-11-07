@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biosfeer Speletjie - Graad 7</title>
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(to bottom right, #c8e6c9, #a5d6a7);
+    text-align: center;
+    padding: 40px;
+  }
+  .quiz-container {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    max-width: 600px;
+    margin: auto;
+    padding: 30px;
+  }
+  h1 {
+    color: #2e7d32;
+  }
+  .question {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+  }
+  .option {
+    background: #e8f5e9;
+    border: 2px solid #81c784;
+    border-radius: 10px;
+    margin: 10px 0;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .option:hover {
+    background: #c8e6c9;
+  }
+  .correct {
+    background: #81c784;
+    color: white;
+  }
+  .incorrect {
+    background: #e57373;
+    color: white;
+  }
+  #next-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #388e3c;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: none;
+  }
+  #score {
+    font-size: 1.4em;
+    font-weight: bold;
+    color: #1b5e20;
+  }
+</style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>🌍 Ontdek die Biosfeer!</h1>
+    <div id="quiz">
+      <div id="question" class="question"></div>
+      <div id="options"></div>
+      <button id="next-btn" onclick="nextQuestion()">Volgende vraag</button>
+    </div>
+    <div id="score"></div>
+  </div>
+
+<script>
+const quizData = [
+  {q: 'Watter een van die volgende beskryf die term "biosfeer"?', options: ['Die laag water onder die aarde se kors', 'Die deel van die aarde waar lewe voorkom', 'Die ruimte buite die atmosfeer', 'Net die plante en diere op land'], answer: 1},
+  {q: 'In watter omgewing sal ’n organisme NIE deel wees van die biosfeer nie?', options: ['’n Rivier in Suid-Afrika', 'Die boonste atmosfeer waar geen lewe is nie', '’n Savanne met plante en diere', '’n Oseaan met korale en visse'], answer: 1},
+  {q: 'Watter komponent is deel van lewende dinge in die biosfeer?', options: ['Stene', 'Water', 'Plante', 'Lawa'], answer: 2},
+  {q: 'Watter een van die volgende is ’n voorbeeld van aanpassing?', options: ['’n Sokkie in ’n kas', '’n Vis met skubbe in ’n rivier', '’n Boek op ’n rak', '’n Stene muur'], answer: 1},
+  {q: 'Hoekom is biodiversiteit belangrik?', options: ['Omdat almal presies dieselfde is', 'Dit hou ekosisteme stabiel', 'Minder plante is beter', 'Diere leef altyd alleen'], answer: 1},
+  {q: 'Watter is ’n abiotiese faktor?', options: ['Roofdiere', 'Plante', 'Temperatuur', 'Parasiete'], answer: 2},
+  {q: 'Watter stelling is korrek oor organisme en omgewing?', options: ['Organismes beïnvloed nooit hulle omgewing nie', 'Die omgewing beïnvloed organismes, maar nie andersom nie', 'Hulle beïnvloed mekaar', 'Hulle werk altyd apart'], answer: 2},
+  {q: 'Wat sal gebeur as ’n spesie verdwyn?', options: ['Niks verander nie', 'Dit versteur die balans', 'Alle ander spesies verdwyn', 'Abiotiese faktore stop'], answer: 1},
+  {q: 'Watter is ’n voorbeeld van ’n ekosisteem?', options: ['Net ’n olifant', 'Die hele aarde', '’n Tropiese reenwoud', '’n Klip'], answer: 2},
+  {q: 'Waarom moet ons die biosfeer beskerm?', options: ['Omdat niks later gebeur nie', 'Vir die voortbestaan van lewe', 'Omdat alles gevaarlik is', 'Omdat mense nêrens anders kan bly nie'], answer: 1},
+  {q: 'Watter menslike aktiwiteit benadeel die biosfeer?', options: ['Herwinning', 'Ontbossing', 'Plant bome', 'Beskerming van habitatte'], answer: 1},
+  {q: 'Watter aanpassing help plante in droë gebiede?', options: ['Groot blare wat water verloor', 'Dik vlesige blare om water te stoor', 'Nat blare', 'Blare sonder lig'], answer: 1},
+  {q: 'Watter is ’n biotiese faktor?', options: ['Sonlig', 'Wind', '’n Rooibok', 'Klip'], answer: 2},
+  {q: 'Wat gebeur met afvalprodukte in ’n gesonde ekosisteem?', options: ['Hulle bly vir altyd', 'Hulle word deur ontbinders afgebreek', 'Hulle word ignoreer', 'Hulle vernietig plante'], answer: 1},
+  {q: 'Watter proses help energievloei?', options: ['Fotosintese', 'Diere eet niks', 'Stene gee energie', 'Water staan stil'], answer: 0}
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function loadQuestion() {
+  const q = quizData[currentQuestion];
+  document.getElementById('question').innerText = q.q;
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('div');
+    btn.classList.add('option');
+    btn.innerText = opt;
+    btn.onclick = () => checkAnswer(i, btn);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected, btn) {
+  const q = quizData[currentQuestion];
+  const options = document.querySelectorAll('.option');
+  options.forEach(o => o.style.pointerEvents = 'none');
+  if (selected === q.answer) {
+    btn.classList.add('correct');
+    score++;
+  } else {
+    btn.classList.add('incorrect');
+    options[q.answer].classList.add('correct');
+  }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  if (currentQuestion < quizData.length) {
+    document.getElementById('next-btn').style.display = 'none';
+    loadQuestion();
+  } else {
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('score').innerText = `Jy het ${score} uit ${quizData.length} behaal!`;  
+  }
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
